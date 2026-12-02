@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nirschl-lab/gross_photography_calibration/docs/calibration.schema.json",
+  "title": "charuco_calib calibration (schema charuco_calib/calibration/3)",
+  "description": "Written by `gpcal calibrate`. Readers need only `accepted`, `image_frame` and `camera`; everything else is provenance and diagnostics. New optional keys may be added without a schema version change; removing or renaming a required key changes the version. See docs/04_calibration_json.md.",
+  "type": "object",
+  "required": ["schema", "accepted", "image_frame", "source_format", "camera", "capture_setup", "board", "capture", "gates", "warnings"],
+  "properties": {
+    "schema": {"const": "charuco_calib/calibration/3"},
+    "accepted": {
+      "type": "boolean",
+      "description": "true only if every hard gate passed. Never use a calibration with accepted=false."
+    },
+    "rejected_reason": {"type": "string"},
+    "tool": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "package": {"type": "string"}, "version": {"type": "string"}}
+    },
+    "created_utc": {"type": "string"},
+    "image_frame": {
+      "enum": ["sensor", "upright"],
+      "description": "sensor: pixel coordinates as stored, EXIF Orientation ignored (default). upright: after applying the EXIF Orientation recorded in upright_orientation."
+    },
+    "upright_orientation": {"type": "integer", "minimum": 1, "maximum": 8},
+    "source_format": {"enum": ["rgb", "raw"], "description": "rgb = JPEG/TIFF/PNG as written by the camera; raw = demosaiced camera raw. Each needs its own calibration."},
+    "camera": {
+      "type": "object",
+      "required": ["camera_matrix", "distortion_coefficients", "image_size"],
+      "properties": {
+        "camera_matrix": {
+          "description": "OpenCV 3x3 intrinsic matrix K = [[fx,0,cx],[0,fy,cy],[0,0,1]] in pixels.",
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+        },
+        "distortion_coefficients": {
+          "description": "OpenCV order: k1, k2, p1, p2, k3 (and k4, k5, k6 for the rational model).",
+          "type": "array", "minItems": 4, "items": {"type": "number"}
+        },
+        "image_size": {
+          "description": "[width, height] in pixels, in image_frame.",
+          "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}
+        },
+        "rms_reprojection_error_px": {"type": "number"},
+        "model": {"type": "object"}
+      }
+    },
+    "capture_setup": {
+      "type": "object",
+      "required": ["schema", "sources", "conflicts"],
+      "properties": {
+        "schema": {"const": "charuco_calib/capture_setup/1"},
+        "setup_id": {"type": ["string", "null"]},
+        "institution": {"type": ["string", "null"]},
+        "operator": {"type": ["string", "null"]},
+        "copy_stand": {"type": ["string", "null"]},
+        "column_height_mm": {"type": ["number", "null"]},
+        "working_distance_mm": {"type": ["number", "null"]},
+        "working_distance_reference": {"type": ["string", "null"]},
+        "camera_make": {"type": ["string", "null"]},
+        "camera_model": {"type": ["string", "null"]},
+        "body_serial": {"type": ["string", "null"]},
+        "lens_make": {"type": ["string", "null"]},
+        "lens_model": {"type": ["string", "null"]},
+        "lens_serial": {"type": ["string", "null"]},
+        "focal_length_mm": {"type": ["number", "null"]},
+        "aperture_f": {"type": ["number", "null"]},
+        "focus_mode": {"type": ["string", "null"]},
+        "image_format": {"type": ["string", "null"]},
+        "lighting": {"type": ["string", "null"]},
+        "board_mounting": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]},
+        "extra": {"type": "object"},
+        "sources": {
+          "description": "Where each filled field came from.",
+          "type": "object", "additionalProperties": {"enum": ["user", "exif"]}
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {"type": "object", "required": ["field", "user", "exif"]}
+        }
+      },
+      "additionalProperties": false
+    },
+    "camera_settings": {
+      "type": "object",
+      "properties": {"recorded_only": {"const": true}, "values_seen": {"type": "object"}}
+    },
+    "board": {
+      "type": "object",
+      "required": ["print_scale", "printed_geometry"],
+      "properties": {
+        "board_id": {"type": "string"},
+        "name": {"type": "string"},
+        "source_json": {"type": "string"},
+        "source_json_sha256": {"type": "string"},
+        "print_scale": {"type": "object", "required": ["factor", "method"]},
+        "printed_geometry": {"type": "object"}
+      }
+    },
+    "capture": {
+      "type": "object",
+      "required": ["n_views_used", "optics_configurations"],
+      "properties": {
+        "n_views_used": {"type": "integer"},
+        "optics_configurations": {
+          "description": "[camera model, body serial, lens, focal length mm, f-number] for the frames used; photos are checked against this.",
+          "type": "array", "items": {"type": "array", "minItems": 5, "maxItems": 5}
+        }
+      }
+    },
+    "scale": {"type": "object", "properties": {"units_valid": {"type": "boolean"}}},
+    "diagnostics": {"type": "object"},
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "passed", "message"],
+        "properties": {"id": {"type": "string"}, "level": {"enum": ["hard", "soft"]}, "passed": {"type": "boolean"}}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

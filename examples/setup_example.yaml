@@ -1,0 +1,30 @@
+# Capture setup for `gpcal calibrate --setup setup.yaml`. Every field is optional.
+# Empty camera/lens fields are filled from the photos' EXIF; values you type here win,
+# and any disagreement with the EXIF is recorded as a warning.
+schema: charuco_calib/capture_setup/1
+
+setup_id: gross-room-stand-1        # a short name for this camera + stand combination
+institution: null
+operator: null
+
+copy_stand: null                    # e.g. "Kaiser RS 2 XA, 1 m column"
+column_height_mm: null              # the column setting used, if it has a scale
+working_distance_mm: null           # measured, e.g. lens front to the specimen plane
+working_distance_reference: lens front
+
+camera_make: null                   # from EXIF if left empty
+camera_model: null
+body_serial: null
+lens_make: null
+lens_model: null
+lens_serial: null
+focal_length_mm: null
+aperture_f: null                    # e.g. 8 for f/8
+focus_mode: manual, focused at the specimen plane, ring taped
+image_format: null                  # jpeg, tiff, png or raw (from the files if empty)
+
+lighting: null                      # e.g. "two LED panels at 45 deg, cross-polarized"
+board_mounting: null                # e.g. "matte paper on 5 mm foam board"
+notes: null
+
+extra: {}                           # anything else, as key: value pairs
